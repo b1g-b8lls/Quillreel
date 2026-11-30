@@ -1,123 +1,83 @@
 # Quillreel
 
-A tool for Linux and Windows for Bink video files (.bik / .bk2): inspect, convert
-and play them. Built on FFmpeg and SDL3. Not affiliated with RAD Game Tools or Epic Games.
-See [docs/LEGAL.md](docs/LEGAL.md).
+Quillreel opens Bink video files (`.bik` and `.bk2`, the format many PC games
+use for their cutscenes) on Linux and Windows. With it you can:
 
-## Status
+- **Play** them, with sound, seeking and a choice of audio track
+- **Convert** them to everyday formats like MP4, MKV, WebM, MP3 or a folder of PNG images
+- **Inspect** them to see resolution, length, frame rate and audio tracks
 
-| Command | State |
-|---------|-------|
-| `inspect` | done: header info, text or JSON |
-| `convert` | done: mp4/mov/mkv/webm, raw .y4m, PNG sequence, wav/flac/m4a/ogg/opus/mp3/mka |
-| `play` | done: window with sound, seeking, audio track switching, looping |
-| `bink2` | done: enables Bink 2 video once you provide RAD's decoder (see below) |
-| GUI (`quillreel-gui`) | done: file browser, info panel, built-in player, convert dialog, Bink 2 DLL setup (Qt 6) |
+It comes with a simple app for everyday use and a command-line tool for scripts.
 
-### Bink 2 video: not supported until you provide the decoder
+Quillreel is not affiliated with RAD Game Tools or Epic Games. See
+[docs/LEGAL.md](docs/LEGAL.md).
 
-**Bink 2 video (.bk2) does not work after installing Quillreel.** Quillreel includes
-no Bink 2 video decoder (and FFmpeg has none). Until you provide one, .bk2 files can
-be inspected and their audio played and converted, but their video can't be shown or
-converted.
+## Download and install
 
-To enable Bink 2 video, provide RAD's own decoder, `bink2w64.dll`, from a game that
-uses Bink 2 (tested: Fallout 4, GTA V Enhanced):
+Get the latest version from the
+[Releases page](https://github.com/b1g-b8lls/Quillreel/releases).
 
-In the GUI: Help > Bink 2 Video > Install DLL…. Or from the command line:
+- **Windows 10 or 11 (64-bit):** run the `…-windows-x86_64-setup.exe` installer.
+  Quillreel appears in the Start menu, and you can open Bink files from Explorer.
+- **Debian 13 / Ubuntu 26.04:** download the matching `.deb` and run
+  `sudo apt install ./quillreel_*.deb`
+- **Any other Linux:** download the `.AppImage`, make it executable
+  (`chmod +x Quillreel-*.AppImage`) and double-click it.
 
-```sh
-quillreel bink2 install "/path/to/Fallout 4/bink2w64.dll"   # enables .bk2 video
-quillreel bink2 status                                        # enabled or not
-quillreel bink2 remove                                        # disables it again
-```
+The Windows and AppImage versions can update themselves (Help > Check for
+Updates). The `.deb` packages update like any other package.
 
-After that, `play` and `convert` handle .bk2 video exactly like RAD's decoder does.
-Quillreel loads the DLL directly; Wine is not needed. Details: [docs/bink2.md](docs/bink2.md).
+## Bink 2 (.bk2) videos need one extra file
 
-## Install
+Quillreel can't show the picture in Bink 2 videos on its own. Until you add
+the decoder, `.bk2` files will only play and convert their **sound**.
 
-Ready-made packages are on the [Releases page](https://github.com/b1g-b8lls/Quillreel/releases);
-you can also build them with `make package` (see packaging/README.md).
+The decoder is a file called `bink2w64.dll` that ships with games that use
+Bink 2 (for example Fallout 4 or GTA V Enhanced). Look for it in the game's
+install folder, then:
 
-- **Debian 13**: `sudo apt install ./quillreel_<version>-1.deb13_amd64.deb`
-- **Ubuntu 26.04**: `sudo apt install ./quillreel_<version>-1.ubuntu26.04_amd64.deb`
-- **Other distros**: `chmod +x Quillreel-<version>-x86_64.AppImage` and run it. It
-  opens the GUI; `./Quillreel-….AppImage convert …` (or `inspect`, `play`,
-  `bink2`) runs the CLI.
-- **Windows 10 (1903 or later) and 11, 64-bit**: run
-  `Quillreel-<version>-windows-x86_64-setup.exe`. It adds Quillreel to the Start
-  menu and can open .bik/.bk2 files from Explorer. The command-line tool is
-  `quillreel.exe` in the install folder (`C:\Program Files\Quillreel`). The
-  Bink 2 DLL you install is kept in `%LOCALAPPDATA%\Quillreel`.
+- **In the app:** Help > Bink 2 Video > Install DLL… and pick the file.
+- **From the command line:** `quillreel bink2 install "/path/to/bink2w64.dll"`
 
-The AppImage and the Windows version update themselves from new releases (Help >
-Check for Updates; on first start Quillreel asks whether to check automatically,
-at most once a day). Downloads are checked against the SHA-256 checksums GitHub
-publishes. The `.deb` packages only say a new version exists; update them like
-any other package.
+That's it. Quillreel uses the file directly, on Linux too (no Wine needed).
+Technical details are in [docs/bink2.md](docs/bink2.md).
 
-The GUI follows the desktop's look: Plasma's theme on KDE, the GTK theme on
-GNOME and other GTK desktops, and dark mode. None of the packages include Bink 2
-video support; add RAD's `bink2w64.dll` yourself (see above).
-
-## Build
-
-Needs g++ with C++23, make, pkg-config, SDL3 and the FFmpeg development libraries
-(libavformat, libavcodec, libavfilter, libavutil, libswscale, libswresample).
-The GUI also needs Qt 6 (Widgets, OpenGL Widgets, Network); without it, `make`
-builds the CLI only. On Arch: `pacman -S ffmpeg sdl3 qt6-base`.
+## Command-line examples
 
 ```sh
-make
-./build/quillreel inspect movie.bk2
-./build/quillreel inspect --json *.bk2
-./build/quillreel convert movie.bik movie.mp4
-./build/quillreel convert --no-video --all-audio movie.bk2 audio.mka
-./build/quillreel convert movie.bik frames/%05d.png
-./build/quillreel convert --quality small --height 720 movie.bk2 small.mp4
-./build/quillreel convert --video-codec h265 --from 1:00 --to 1:30 movie.bk2 clip.mp4
-./build/quillreel convert --lossless movie.bk2 archive.mkv   # exact copy: FFV1 + FLAC, all tracks
-./build/quillreel play movie.bk2
-./build/quillreel play --audio-track 2 --start 60 movie.bk2
-./build/quillreel-gui ~/Videos/bink        # the GUI, with a folder of Bink files
-sudo make install            # installs quillreel and quillreel-gui (PREFIX=/usr/local)
+quillreel play movie.bik
+quillreel convert movie.bik movie.mp4
+quillreel convert movie.bk2 audio.mp3     # sound only
+quillreel convert --from 1:00 --to 1:30 movie.bk2 clip.mp4
+quillreel inspect movie.bk2
 ```
 
-Run `quillreel --help` for every option and the player's keys.
+Run `quillreel --help` to see every option. On Windows, `quillreel.exe` is in
+`C:\Program Files\Quillreel`; with the AppImage, use
+`./Quillreel-*.AppImage convert …`.
 
-The Windows build is cross-compiled from Linux with mingw-w64 against MSYS2's
-libraries: `make package-windows` (needs podman; see packaging/README.md).
+## For developers
 
-## Test
+**Build** (needs a C++23 compiler, make, pkg-config, SDL3 and FFmpeg's
+development libraries; Qt 6 for the app, otherwise only the command-line tool
+is built). On Arch: `pacman -S ffmpeg sdl3 qt6-base`.
 
 ```sh
-make test                                   # CLI, convert and headless playback tests
-QUILLREEL_SAMPLES=/videos/a:/videos/b make test  # also tests against real Bink files
-QUILLREEL_BINK2_DLL=/path/to/bink2w64.dll QUILLREEL_SAMPLES=... make test  # plus Bink 2 video
+make                 # builds build/quillreel and build/quillreel-gui
+make test            # runs the tests (about two minutes)
+sudo make install
 ```
 
-The tests ignore any installed `bink2w64.dll`; pass one with `QUILLREEL_BINK2_DLL`.
-
-Playback tests run in real time with SDL's dummy drivers and Qt's offscreen platform
-(no window, no sound) and take about two minutes.
-
-## Layout
-
-- `src/`: `inspect.*`, `convert.*` and `player.*` (library code a future GUI can reuse), `play_sdl.*` (SDL3 player window), `output_format.*` (extension → encoders), `report.*` (inspect output), `main.cpp` (CLI)
-- `src/bink2_dll.*`, `src/pe_image.*`, `src/win32_shim.*`: running a user-supplied `bink2w64.dll` (docs/bink2.md)
-- `src/gui/`: the Qt GUI (`main_window`, `player_widget`, `video_view`, `qt_audio_sink`), see specs/gui.md
-- `data/`: desktop entry and icon (SVG sources in `data/icons/src/`; `data/icons/render.sh` makes the PNG sizes)
-- `specs/`: behavior specs (observed) and design specs
-- `tests/`: test runner, ffprobe comparison, convert and playback tests
-- `docs/LEGAL.md`: legal notes and repository rules
+Packaging (including the Windows build) is described in
+[packaging/README.md](packaging/README.md), and how the program is meant to
+behave is in [specs/](specs/).
 
 ## Thanks
 
 [AudiFormer](https://github.com/AudiFormer) tested the Windows preview and
-suggested several improvements: readable controls in dark mode, a friendlier
-file details panel, more conversion options (codec choice, lossless output,
-trimming) and opening conversions in HandBrake. Their report also led to the fix
-for sound in the GUI on Windows.
+suggested many of the improvements in the app, and helped track down a sound
+bug on Windows.
 
-License: GPL-3.0-or-later.
+## License
+
+GPL-3.0-or-later.
