@@ -68,9 +68,8 @@ make test            # runs the tests (about two minutes)
 sudo make install
 ```
 
-Packaging (including the Windows build) is described in
-[packaging/README.md](packaging/README.md), and how the program is meant to
-behave is in [specs/](specs/).
+More on building, testing, packaging and the code layout is in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Thanks
 
